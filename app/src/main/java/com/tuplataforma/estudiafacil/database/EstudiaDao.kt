@@ -35,4 +35,10 @@ interface EstudiaDao {
 
     @Insert
     suspend fun insertQuestions(questions: List<Question>)
+
+    @Query("DELETE FROM questions")
+    suspend fun deleteAllQuestions()
+
+    @Query("DELETE FROM courses")
+    suspend fun deleteAllCourses()
 }

@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Background Gradient Circle -->
+    <path
+        android:pathData="M100,100m-90,0a90,90 0,1 1,180 0a90,90 0,1 1,-180 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="20"
+                android:startY="20"
+                android:endX="180"
+                android:endY="180"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF6200EE"/>
+                <item android:offset="1" android:color="#FF03DAC5"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized Book -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,140 L100,160 L150,140 L150,70 L100,90 L50,70 Z" />
+    <path
+        android:fillColor="#E0E0E0"
+        android:pathData="M100,90 L100,160 L150,140 L150,70 Z" />
+
+    <!-- Graduation Cap (Mortero) -->
+    <path
+        android:fillColor="#3700B3"
+        android:pathData="M100,40 L160,70 L100,100 L40,70 Z" />
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M70,85 L70,110 C70,110 85,120 100,120 C115,120 130,110 130,110 L130,85 L100,100 Z" />
+
+    <!-- Tassel (Borla) -->
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M160,70 L170,110 L175,115 L165,115 L160,110 Z" />
+
+    <!-- Sparkle/Knowledge Icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M100,20 L105,35 L120,40 L105,45 L100,60 L95,45 L80,40 L95,35 Z" />
+</vector>

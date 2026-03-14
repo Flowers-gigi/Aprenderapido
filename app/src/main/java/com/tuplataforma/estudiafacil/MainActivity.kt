@@ -172,7 +172,9 @@ fun AppNavigation(db: AppDatabase, factory: ViewModelProvider.Factory) {
                 )
             }
             composable("exams") {
-                ExamsScreen(mainViewModel)
+                ExamsScreen(onExamClick = { examType ->
+                    navController.navigate("mock_quiz/$examType")
+                })
             }
             composable("profile") {
                 ProfileScreen(mainViewModel, onLogout = {
@@ -217,6 +219,27 @@ fun AppNavigation(db: AppDatabase, factory: ViewModelProvider.Factory) {
                     onQuizComplete = { score ->
                         mainViewModel.addPoints(score * 10)
                         navController.popBackStack("home", inclusive = false)
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable("mock_quiz/{examType}") { backStackEntry ->
+                val examType = backStackEntry.arguments?.getString("examType") ?: ""
+                val quizViewModel: QuizViewModel = viewModel(
+                    factory = object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                            return QuizViewModel(db.dao(), -1, examTitle = examType) as T
+                        }
+                    }
+                )
+                
+                QuizScreen(
+                    viewModel = quizViewModel,
+                    courseTitle = examType,
+                    onQuizComplete = { score ->
+                        mainViewModel.addPoints(score * 20)
+                        navController.popBackStack("exams", inclusive = false)
                     },
                     onBack = { navController.popBackStack() }
                 )
@@ -398,7 +421,7 @@ fun M3CourseItem(course: Course, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExamsScreen(viewModel: MainViewModel) {
+fun ExamsScreen(onExamClick: (String) -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text("Simulacros", fontWeight = FontWeight.Black) }) }
     ) { padding ->
@@ -411,13 +434,13 @@ fun ExamsScreen(viewModel: MainViewModel) {
             exams.forEach { exam ->
                 ElevatedCard(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    onClick = { }
+                    onClick = { onExamClick(exam) }
                 ) {
                     ListItem(
                         headlineContent = { Text(exam, fontWeight = FontWeight.Bold) },
-                        supportingContent = { Text("30 preguntas • 60 minutos") },
+                        supportingContent = { Text("20 preguntas • 40 minutos") },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.Assignment, null) },
-                        trailingContent = { Button(onClick = { }) { Text("Iniciar") } }
+                        trailingContent = { Button(onClick = { onExamClick(exam) }) { Text("Iniciar") } }
                     )
                 }
             }
@@ -672,12 +695,12 @@ fun CourseDetailScreen(course: Course, onBack: () -> Unit, onStartQuiz: () -> Un
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
+                    .height(300.dp)
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
                                 MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.primaryContainer
+                                MaterialTheme.colorScheme.secondary
                             )
                         )
                     )
@@ -693,110 +716,150 @@ fun CourseDetailScreen(course: Course, onBack: () -> Unit, onStartQuiz: () -> Un
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Surface(
-                        modifier = Modifier.size(100.dp),
-                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.size(120.dp),
+                        shape = RoundedCornerShape(32.dp),
                         color = Color.White.copy(alpha = 0.9f),
-                        tonalElevation = 8.dp
+                        tonalElevation = 12.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 getIconForCourse(course.icon),
                                 null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(60.dp)
+                                modifier = Modifier.size(70.dp)
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
                     Text(
-                        course.title,
-                        style = MaterialTheme.typography.headlineMedium,
+                        course.title.uppercase(),
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 2.sp
+                        ),
                         color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 24.dp)
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         course.category,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = Color.White.copy(alpha = 0.8f)
                     )
                 }
             }
 
-            Card(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .offset(y = (-30).dp)
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(24.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(24.dp)
-                        .fillMaxWidth()
+                // Info Card: Cost & Schedule
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.MenuBook, null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "Guía de Aprendizaje",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
-
-                    Text(
-                        course.content.ifEmpty { "Contenido educativo en preparación..." },
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            lineHeight = 28.sp,
-                            letterSpacing = 0.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
+                    DetailInfoCard(
+                        icon = Icons.Default.Payments,
+                        label = "Costo",
+                        value = course.price,
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    Button(
-                        onClick = onStartQuiz,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(60.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
-                    ) {
-                        Icon(Icons.Default.AutoFixHigh, null)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            "REFORZAR CON PRÁCTICA",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
-                    Text(
-                        "Lee atentamente antes de comenzar el examen para obtener más puntos.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                    DetailInfoCard(
+                        icon = Icons.Default.Schedule,
+                        label = "Horario",
+                        value = course.schedule,
+                        modifier = Modifier.weight(1f)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(
+                    "Acerca de este curso",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    course.fullInfo,
+                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    "Lo que aprenderás",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    course.content,
+                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                )
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                Button(
+                    onClick = onStartQuiz,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
+                ) {
+                    Icon(Icons.Default.School, null)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        "COMENZAR APRENDIZAJE",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(24.dp))
             }
-            
-            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun DetailInfoCard(icon: ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                value, 
+                style = MaterialTheme.typography.bodyMedium, 
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -842,7 +905,7 @@ fun QuizScreen(
             }
         } else if (state.questions.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No hay preguntas disponibles para este curso.")
+                Text("No hay preguntas disponibles.")
             }
         } else {
             val currentQuestion = state.questions[state.currentQuestionIndex]
@@ -859,15 +922,7 @@ fun QuizScreen(
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
                 )
                 
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Text(
-                    "Pregunta ${state.currentQuestionIndex + 1} de ${state.questions.size}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.Gray
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(40.dp))
                 
                 Text(
                     currentQuestion.text,
@@ -876,7 +931,7 @@ fun QuizScreen(
                     textAlign = TextAlign.Center
                 )
                 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(40.dp))
                 
                 val options = listOf(
                     "A" to currentQuestion.optionA,
