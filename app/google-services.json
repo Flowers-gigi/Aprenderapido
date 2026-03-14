@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "449188192498",
+    "project_id": "estudiafacil-9a700",
+    "storage_bucket": "estudiafacil-9a700.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:449188192498:android:4268d036ca525cb8d1f06b",
+        "android_client_info": {
+          "package_name": "com.tuplataforma.estudiafacil"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "449188192498-lpvte7h5head6psn1d9v3j2qc40gj0dp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.tuplataforma.estudiafacil",
+            "certificate_hash": "0e37a28718b5bcc1686887abe0f30357e86066ce"
+          }
+        },
+        {
+          "client_id": "449188192498-91v2n2d9nsrl12f355r3rv73duvac62n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCovxRhrxq9-ixoJl_hQVgm0pAGt6nNsyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "449188192498-91v2n2d9nsrl12f355r3rv73duvac62n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
